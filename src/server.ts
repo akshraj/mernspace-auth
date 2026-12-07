@@ -1,5 +1,3 @@
-function welcome(name: string) {
-  console.log("welcome", name);
-}
+import { Config } from "./config"
 
-welcome("akshay");
+console.log(Config.PORT)
