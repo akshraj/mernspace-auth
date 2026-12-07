@@ -9,7 +9,8 @@
     "format:fix": "npx prettier . --write",
     "format:check": "npx prettier . --check",
     "lint:check": "npx eslint .",
-    "lint:fix": "npx eslint . --fix"
+    "lint:fix": "npx eslint . --fix",
+    "prepare": "husky"
   },
   "repository": {
     "type": "git",
@@ -25,6 +26,7 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
+    "husky": "^9.1.7",
     "prettier": "3.10.2",
     "typescript": "5.9",
     "typescript-eslint": "^8.74.0"
