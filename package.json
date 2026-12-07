@@ -1,0 +1,20 @@
+{
+  "name": "auth-service",
+  "version": "1.0.0",
+  "description": "the user management service",
+  "main": "index.js",
+  "scripts": {
+    "dev":"node src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/akshraj/mernspace-auth.git"
+  },
+  "author": "Akshay raj singh",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/akshraj/mernspace-auth/issues"
+  },
+  "homepage": "https://github.com/akshraj/mernspace-auth#readme"
+}
