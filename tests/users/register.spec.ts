@@ -77,6 +77,28 @@ describe("POST /auth/register", () => {
             expect(users[0]?.email).toBe(userData.email)
         })
     })
+
+    it("should return an id of the created user", async () => {
+        const userData = {
+            firstName: "John",
+            lastName: "Doe",
+            email: "john.doe@example.com",
+            password: "secret123",
+        }
+        // Act
+
+        const response = await request(app)
+            .post("/auth/register")
+            .send(userData)
+        // Assert
+        expect(response.body).toHaveProperty("id")
+
+        const userRepository = connection.getRepository(User)
+        const user = await userRepository.find()
+
+        expect((response.body as Record<string, unknown>).id).toBe(user[0]?.id)
+    })
+
     describe("fields are missing", () => {
         it("should return 400 status code", () => {})
     })
