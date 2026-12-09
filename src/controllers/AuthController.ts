@@ -1,6 +1,6 @@
 import { NextFunction, Response } from "express"
 import { RegisterRequest } from "../types"
-import { UserService } from "../services/userService"
+import { UserService } from "../services/UserService"
 import { Logger } from "winston"
 
 export class AuthController {
