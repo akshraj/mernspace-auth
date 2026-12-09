@@ -3,7 +3,7 @@ import app from "../../src/app"
 import { User } from "../../src/entities/User"
 import { DataSource } from "typeorm"
 import { AppDataSource } from "../../src/config/data-source"
-import { truncateTables } from "../utils"
+import { Roles } from "../../src/constants"
 
 describe("POST /auth/register", () => {
     let connection: DataSource
@@ -12,8 +12,8 @@ describe("POST /auth/register", () => {
     })
 
     beforeEach(async () => {
-        // database truncate
-        await truncateTables(connection)
+        await connection.dropDatabase()
+        await connection.synchronize()
     })
 
     afterAll(async () => {
@@ -76,27 +76,45 @@ describe("POST /auth/register", () => {
             expect(users[0]?.lastName).toBe(userData.lastName)
             expect(users[0]?.email).toBe(userData.email)
         })
-    })
+        it("should return an id of the created user", async () => {
+            const userData = {
+                firstName: "John",
+                lastName: "Doe",
+                email: "john.doe@example.com",
+                password: "secret123",
+            }
+            // Act
 
-    it("should return an id of the created user", async () => {
-        const userData = {
-            firstName: "John",
-            lastName: "Doe",
-            email: "john.doe@example.com",
-            password: "secret123",
-        }
-        // Act
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+            // Assert
+            expect(response.body).toHaveProperty("id")
 
-        const response = await request(app)
-            .post("/auth/register")
-            .send(userData)
-        // Assert
-        expect(response.body).toHaveProperty("id")
+            const userRepository = connection.getRepository(User)
+            const user = await userRepository.find()
 
-        const userRepository = connection.getRepository(User)
-        const user = await userRepository.find()
+            expect((response.body as Record<string, unknown>).id).toBe(
+                user[0]?.id,
+            )
+        })
 
-        expect((response.body as Record<string, unknown>).id).toBe(user[0]?.id)
+        it("should assign a customer role", async () => {
+            const userData = {
+                firstName: "John",
+                lastName: "Doe",
+                email: "john.doe@example.com",
+                password: "secret123",
+            }
+            // Act
+
+            await request(app).post("/auth/register").send(userData)
+
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+            expect(users[0]).toHaveProperty("role")
+            expect(users[0]?.role).toBe(Roles.CUSTOMER)
+        })
     })
 
     describe("fields are missing", () => {
