@@ -3,6 +3,7 @@ import { checkSchema } from "express-validator"
 export default checkSchema(
     {
         email: {
+            trim: true,
             escape: true,
             notEmpty: {
                 errorMessage: "Email is required",
@@ -11,7 +12,6 @@ export default checkSchema(
             isEmail: {
                 errorMessage: "Invalid email address",
             },
-            trim: true,
         },
         firstName: {
             errorMessage: "firstName is required",
