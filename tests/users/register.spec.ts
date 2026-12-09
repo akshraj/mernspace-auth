@@ -51,6 +51,7 @@ describe("POST /auth/register", () => {
             const response = await request(app)
                 .post("/auth/register")
                 .send(userData)
+
             // Assert
             expect(response.headers["content-type"]).toEqual(
                 expect.stringContaining("json"),
@@ -178,6 +179,119 @@ describe("POST /auth/register", () => {
 
             expect(response.statusCode).toBe(400)
             expect(users).toHaveLength(0)
+            expect(
+                (response.body as Record<string, unknown>)?.errors,
+            ).toHaveLength(1)
+            expect(
+                (
+                    (response.body as Record<string, unknown>).errors as Array<
+                        Record<string, string>
+                    >
+                )?.[0],
+            ).toMatchObject({
+                path: "email",
+                msg: "Email is required",
+            })
+        })
+        it("should return 400 if firstName field is missing", async () => {
+            const userData = {
+                firstName: "",
+                lastName: "Doe",
+                email: "john.doe@example.com",
+                password: "secret123",
+            }
+            // Act
+
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            expect(response.statusCode).toBe(400)
+        })
+
+        it("should return 400 if lastName field is missing", async () => {
+            const userData = {
+                firstName: "john",
+                lastName: "",
+                email: "john.doe@example.com",
+                password: "secret123",
+            }
+            // Act
+
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            expect(response.statusCode).toBe(400)
+        })
+
+        it("should return 400 if password field is missing", async () => {
+            const userData = {
+                firstName: "john",
+                lastName: "doe",
+                email: "john.doe@example.com",
+                password: "",
+            }
+            // Act
+
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            expect(response.statusCode).toBe(400)
+        })
+    })
+
+    describe("fields are not in proper format", () => {
+        it("should trim the email field", async () => {
+            const userData = {
+                firstName: "john",
+                lastName: "doe",
+                email: "  john.doe@example.com  ",
+                password: "secret@123",
+            }
+            // Act
+
+            await request(app).post("/auth/register").send(userData)
+
+            // Assert
+
+            const userRepository = connection.getRepository(User)
+            const users = await userRepository.find()
+
+            expect(users[0]?.email).toBe("john.doe@example.com")
+        })
+
+        it("should return 400 if email is not a valid email", async () => {
+            const userData = {
+                firstName: "john",
+                lastName: "doe",
+                email: "john.doe2example.com",
+                password: "secret123",
+            }
+            // Act
+
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            expect(response.statusCode).toBe(400)
+        })
+
+        it("should return 400 if password length is less than 8", async () => {
+            const userData = {
+                firstName: "john",
+                lastName: "doe",
+                email: "john.doe@example.com",
+                password: "secr",
+            }
+            // Act
+
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            expect(response.statusCode).toBe(400)
         })
     })
 })
