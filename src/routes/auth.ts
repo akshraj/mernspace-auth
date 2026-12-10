@@ -6,12 +6,16 @@ import { User } from "../entities/User"
 import logger from "../config/logger"
 import { HashService } from "../services/HashService"
 import registerValidator from "../validators/register-validator"
+import { RefreshToken } from "../entities/RefreshToken"
+import { TokenService } from "../services/TokenService"
 
 const router = Router()
 const userRepository = AppDataSource.getRepository(User)
+const refreshTokenRepository = AppDataSource.getRepository(RefreshToken)
 const hashService = new HashService()
 const userService = new UserService(userRepository, hashService)
-const authController = new AuthController(userService, logger) // this is called dependency injection, we are injecting the userService into the authController
+const tokenService = new TokenService(refreshTokenRepository)
+const authController = new AuthController(userService, tokenService, logger) // this is called dependency injection, we are injecting the userService into the authController
 
 router.post(
     "/register",

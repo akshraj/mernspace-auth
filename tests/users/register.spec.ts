@@ -5,6 +5,7 @@ import { DataSource } from "typeorm"
 import { AppDataSource } from "../../src/config/data-source"
 import { Roles } from "../../src/constants"
 import { isJwt } from "../../src/utils"
+import { RefreshToken } from "../../src/entities/RefreshToken"
 
 describe("POST /auth/register", () => {
     let connection: DataSource
@@ -160,6 +161,34 @@ describe("POST /auth/register", () => {
             expect(response.statusCode).toBe(400)
             expect(users).toHaveLength(1)
         })
+
+        it("should store refresh token in database", async () => {
+            const userData = {
+                firstName: "John",
+                lastName: "Doe",
+                email: "john.doe@example.com",
+                password: "secret123",
+            }
+            // Act
+            const response = await request(app)
+                .post("/auth/register")
+                .send(userData)
+
+            //Assert
+            const refreshTokenRepo = connection.getRepository(RefreshToken)
+
+            // const refreshTokens = await refreshTokenRepo.find()
+            // expect(refreshTokens).toHaveLength(1)
+
+            const tokens = await refreshTokenRepo
+                .createQueryBuilder("refreshToken")
+                .where("refreshToken.userId = :userId", {
+                    userId: (response.body as Record<string, string>).id,
+                })
+                .getMany()
+
+            expect(tokens).toHaveLength(1)
+        })
     })
 
     describe("fields are missing", () => {
@@ -264,6 +293,7 @@ describe("POST /auth/register", () => {
             let refreshToken = null
             const cookies =
                 (response.headers as unknown as Headers)["set-cookie"] || []
+            console.log("headers", response.headers)
 
             cookies?.forEach((cookie) => {
                 if (cookie.startsWith("accessToken=")) {

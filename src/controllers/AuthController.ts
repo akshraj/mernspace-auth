@@ -1,20 +1,19 @@
-import fs from "fs"
 import { NextFunction, Response } from "express"
+import { validationResult } from "express-validator"
+import { Logger } from "winston"
+import { sign } from "jsonwebtoken"
 import { RegisterRequest } from "../types"
 import { UserService } from "../services/UserService"
-import { Logger } from "winston"
-import { validationResult } from "express-validator"
-import { sign } from "jsonwebtoken"
-import path from "path"
-import createHttpError from "http-errors"
-import { Config } from "../config"
+import { TokenService } from "../services/TokenService"
 
 export class AuthController {
     constructor(
         private userService: UserService,
+        private tokenService: TokenService,
         private logger: Logger,
     ) {
         this.userService = userService
+        this.tokenService = tokenService
         this.logger = logger
     }
     async register(req: RegisterRequest, res: Response, next: NextFunction) {
@@ -45,41 +44,23 @@ export class AuthController {
                 userId: user.id,
                 email: user.email,
             })
-            let privateKey: Buffer
-
-            try {
-                privateKey = fs.readFileSync(
-                    path.join(__dirname, "../../certs/private.pem"),
-                )
-            } catch (error) {
-                const err = createHttpError(
-                    500,
-                    "Error while reading private key",
-                )
-                next(err)
-                return
-            }
 
             const jwtPayload = {
-                sub: user.id,
+                sub: String(user.id),
                 role: user.role,
             }
 
-            const accessToken = sign(jwtPayload, privateKey, {
-                algorithm: "RS256",
-                expiresIn: "1h",
-                issuer: "auth-service",
+            const accessToken = this.tokenService.getAccessToken({ jwtPayload })
+
+            // persist the refresh token
+            const newRefreshToken =
+                await this.tokenService.persistRefreshToken(user)
+
+            const refreshToken = this.tokenService.getRefreshToken({
+                ...jwtPayload,
+                id: String(newRefreshToken.id),
             })
 
-            const refreshToken = sign(
-                jwtPayload,
-                Config.REFRESH_TOKEN_SECRET!,
-                {
-                    algorithm: "HS256",
-                    expiresIn: "1y",
-                    issuer: "auth-service",
-                },
-            )
             res.cookie("accessToken", accessToken, {
                 domain: "localhost",
                 sameSite: "strict",
