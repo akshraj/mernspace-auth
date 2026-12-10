@@ -6,4 +6,8 @@ export class HashService {
         const hashedPassword = await bcrypt.hash(password, saltRounds)
         return hashedPassword
     }
+
+    async comparePassword(password: string, hashedPassword: string) {
+        return await bcrypt.compare(password, hashedPassword)
+    }
 }

@@ -1,16 +1,18 @@
 import { NextFunction, Response } from "express"
 import { validationResult } from "express-validator"
 import { Logger } from "winston"
-import { sign } from "jsonwebtoken"
-import { RegisterRequest } from "../types"
+import { LoginRequest, RegisterRequest } from "../types"
 import { UserService } from "../services/UserService"
 import { TokenService } from "../services/TokenService"
+import createHttpError from "http-errors"
+import { HashService } from "../services/HashService"
 
 export class AuthController {
     constructor(
         private userService: UserService,
         private tokenService: TokenService,
         private logger: Logger,
+        private hashService: HashService,
     ) {
         this.userService = userService
         this.tokenService = tokenService
@@ -74,6 +76,80 @@ export class AuthController {
                 httpOnly: true,
             })
             res.status(201).json({ id: user.id })
+        } catch (error) {
+            next(error)
+            return
+        }
+    }
+
+    async login(req: LoginRequest, res: Response, next: NextFunction) {
+        const { email, password } = req.body
+        const result = validationResult(req)
+        if (!result.isEmpty()) {
+            return res.status(400).json({
+                errors: result.array(),
+            })
+        }
+
+        this.logger.debug("Login request", {
+            email,
+            password: "********",
+        })
+
+        try {
+            const user = await this.userService.findByEmail(email)
+
+            if (!user) {
+                const err = createHttpError(400, "email or password is invalid")
+                next(err)
+                return
+            }
+
+            const passwordMatch = await this.hashService.comparePassword(
+                password,
+                user.password,
+            )
+
+            if (!passwordMatch) {
+                const err = createHttpError(400, "email or password is invalid")
+                next(err)
+                return
+            }
+
+            const jwtPayload = {
+                sub: String(user.id),
+                role: user.role,
+            }
+
+            const accessToken = this.tokenService.getAccessToken({ jwtPayload })
+
+            // persist the refresh token
+            const newRefreshToken =
+                await this.tokenService.persistRefreshToken(user)
+
+            const refreshToken = this.tokenService.getRefreshToken({
+                ...jwtPayload,
+                id: String(newRefreshToken.id),
+            })
+
+            res.cookie("accessToken", accessToken, {
+                domain: "localhost",
+                sameSite: "strict",
+                maxAge: 1000 * 60 * 60, // 1 hour
+                httpOnly: true,
+            })
+            res.cookie("refreshToken", refreshToken, {
+                domain: "localhost",
+                sameSite: "strict",
+                maxAge: 1000 * 60 * 60 * 24, // 24 hour
+                httpOnly: true,
+            })
+
+            this.logger.info("user has been logged in", {
+                userId: user.id,
+                email: user.email,
+            })
+            res.json({ id: user.id })
         } catch (error) {
             next(error)
             return
