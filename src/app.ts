@@ -14,7 +14,7 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/auth", authRouter)
 // global error handler
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
     logger.error(`Error occurred: ${err.message}`)
     const statusCode = err.statusCode || 500
