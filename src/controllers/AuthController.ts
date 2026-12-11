@@ -6,6 +6,8 @@ import { AuthRequest, LoginRequest, RegisterRequest } from "../types"
 import { UserService } from "../services/UserService"
 import { TokenService } from "../services/TokenService"
 import { HashService } from "../services/HashService"
+import { User } from "../entities/User"
+import { JwtPayload } from "jsonwebtoken"
 
 export class AuthController {
     constructor(
@@ -121,30 +123,7 @@ export class AuthController {
                 role: user.role,
             }
 
-            const accessToken = this.tokenService.getAccessToken(jwtPayload)
-
-            // persist the refresh token
-            const newRefreshToken =
-                await this.tokenService.persistRefreshToken(user)
-
-            const refreshToken = this.tokenService.getRefreshToken({
-                ...jwtPayload,
-                id: String(newRefreshToken.id),
-            })
-
-            res.cookie("accessToken", accessToken, {
-                domain: "localhost",
-                sameSite: "strict",
-                maxAge: 1000 * 60 * 60, // 1 hour
-                httpOnly: true,
-            })
-            res.cookie("refreshToken", refreshToken, {
-                domain: "localhost",
-                sameSite: "strict",
-                maxAge: 1000 * 60 * 60 * 24, // 24 hour
-                httpOnly: true,
-            })
-
+            await this.createTokens(jwtPayload, user, res)
             this.logger.info("user has been logged in", {
                 userId: user.id,
                 email: user.email,
@@ -167,9 +146,6 @@ export class AuthController {
                 sub: String(req.auth.sub),
                 role: req.auth.role,
             }
-
-            const accessToken = this.tokenService.getAccessToken(jwtPayload)
-
             // persist the refresh token
 
             const user = await this.userService.findById(Number(req.auth.sub))
@@ -182,33 +158,42 @@ export class AuthController {
                 next(err)
                 return
             }
-            const newRefreshToken =
-                await this.tokenService.persistRefreshToken(user)
+
+            await this.createTokens(jwtPayload, user, res)
 
             // Delete old refresh token
             await this.tokenService.deleteRefreshToken(Number(req.auth.id))
 
-            const refreshToken = this.tokenService.getRefreshToken({
-                ...jwtPayload,
-                id: String(newRefreshToken.id),
-            })
-
-            res.cookie("accessToken", accessToken, {
-                domain: "localhost",
-                sameSite: "strict",
-                maxAge: 1000 * 60 * 60, // 1 hour
-                httpOnly: true,
-            })
-            res.cookie("refreshToken", refreshToken, {
-                domain: "localhost",
-                sameSite: "strict",
-                maxAge: 1000 * 60 * 60 * 24, // 24 hour
-                httpOnly: true,
-            })
             res.json({})
         } catch (error) {
             next(error)
             return
         }
+    }
+
+    async createTokens(payload: JwtPayload, user: User, res: Response) {
+        const accessToken = this.tokenService.getAccessToken(payload)
+
+        // persist the refresh token
+        const newRefreshToken =
+            await this.tokenService.persistRefreshToken(user)
+
+        const refreshToken = this.tokenService.getRefreshToken({
+            ...payload,
+            id: String(newRefreshToken.id),
+        })
+
+        res.cookie("accessToken", accessToken, {
+            domain: "localhost",
+            sameSite: "strict",
+            maxAge: 1000 * 60 * 60, // 1 hour
+            httpOnly: true,
+        })
+        res.cookie("refreshToken", refreshToken, {
+            domain: "localhost",
+            sameSite: "strict",
+            maxAge: 1000 * 60 * 60 * 24, // 24 hour
+            httpOnly: true,
+        })
     }
 }
