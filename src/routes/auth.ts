@@ -9,6 +9,9 @@ import registerValidator from "../validators/register-validator"
 import { RefreshToken } from "../entities/RefreshToken"
 import { TokenService } from "../services/TokenService"
 import loginValidator from "../validators/login-validator"
+import authenticate from "../middlewares/authenticate"
+import { AuthRequest } from "../types"
+import validateRefreshToken from "../middlewares/validateRefreshToken"
 
 const router = Router()
 const userRepository = AppDataSource.getRepository(User)
@@ -35,6 +38,16 @@ router.post(
     loginValidator,
     (req: Request, res: Response, next: NextFunction) => {
         void authController.login(req, res, next)
+    },
+)
+router.get("/self", authenticate, (req: Request, res: Response) => {
+    void authController.self(req as AuthRequest, res)
+})
+router.post(
+    "/refresh",
+    validateRefreshToken,
+    (req: Request, res: Response, next: NextFunction) => {
+        void authController.refresh(req as AuthRequest, res, next)
     },
 )
 

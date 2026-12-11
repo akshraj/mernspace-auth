@@ -1,10 +1,10 @@
-import { NextFunction, Response } from "express"
+import { NextFunction, Response, Request } from "express"
 import { validationResult } from "express-validator"
 import { Logger } from "winston"
-import { LoginRequest, RegisterRequest } from "../types"
+import createHttpError from "http-errors"
+import { AuthRequest, LoginRequest, RegisterRequest } from "../types"
 import { UserService } from "../services/UserService"
 import { TokenService } from "../services/TokenService"
-import createHttpError from "http-errors"
 import { HashService } from "../services/HashService"
 
 export class AuthController {
@@ -52,7 +52,7 @@ export class AuthController {
                 role: user.role,
             }
 
-            const accessToken = this.tokenService.getAccessToken({ jwtPayload })
+            const accessToken = this.tokenService.getAccessToken(jwtPayload)
 
             // persist the refresh token
             const newRefreshToken =
@@ -121,7 +121,7 @@ export class AuthController {
                 role: user.role,
             }
 
-            const accessToken = this.tokenService.getAccessToken({ jwtPayload })
+            const accessToken = this.tokenService.getAccessToken(jwtPayload)
 
             // persist the refresh token
             const newRefreshToken =
@@ -150,6 +150,62 @@ export class AuthController {
                 email: user.email,
             })
             res.json({ id: user.id })
+        } catch (error) {
+            next(error)
+            return
+        }
+    }
+
+    async self(req: AuthRequest, res: Response) {
+        const user = await this.userService.findById(Number(req.auth.sub))
+        res.json({ ...user, password: undefined })
+    }
+
+    async refresh(req: AuthRequest, res: Response, next: NextFunction) {
+        try {
+            const jwtPayload = {
+                sub: String(req.auth.sub),
+                role: req.auth.role,
+            }
+
+            const accessToken = this.tokenService.getAccessToken(jwtPayload)
+
+            // persist the refresh token
+
+            const user = await this.userService.findById(Number(req.auth.sub))
+
+            if (!user) {
+                const err = createHttpError(
+                    400,
+                    "User with the token cound not find",
+                )
+                next(err)
+                return
+            }
+            const newRefreshToken =
+                await this.tokenService.persistRefreshToken(user)
+
+            // Delete old refresh token
+            await this.tokenService.deleteRefreshToken(Number(req.auth.id))
+
+            const refreshToken = this.tokenService.getRefreshToken({
+                ...jwtPayload,
+                id: String(newRefreshToken.id),
+            })
+
+            res.cookie("accessToken", accessToken, {
+                domain: "localhost",
+                sameSite: "strict",
+                maxAge: 1000 * 60 * 60, // 1 hour
+                httpOnly: true,
+            })
+            res.cookie("refreshToken", refreshToken, {
+                domain: "localhost",
+                sameSite: "strict",
+                maxAge: 1000 * 60 * 60 * 24, // 24 hour
+                httpOnly: true,
+            })
+            res.json({})
         } catch (error) {
             next(error)
             return

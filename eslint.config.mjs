@@ -28,6 +28,7 @@ export default defineConfig(
             // "no-console": "error",
             // "dot-notation": "error",
             "@typescript-eslint/no-unused-vars": "off",
+            "@typescript-eslint/require-await":"off"
         },
     },
 )

@@ -293,7 +293,6 @@ describe("POST /auth/register", () => {
             let refreshToken = null
             const cookies =
                 (response.headers as unknown as Headers)["set-cookie"] || []
-            console.log("headers", response.headers)
 
             cookies?.forEach((cookie) => {
                 if (cookie.startsWith("accessToken=")) {

@@ -12,3 +12,20 @@ export interface RegisterRequest extends Request {
 export interface LoginRequest extends Request {
     body: Pick<UserData, "email" | "password">
 }
+
+export interface AuthRequest extends Request {
+    auth: {
+        sub: number
+        role: number
+        id?: number
+    }
+}
+
+export interface AuthCookie {
+    accessToken: string
+    refreshToken: string
+}
+
+export interface IRefreshTokenPayload {
+    id: string
+}
