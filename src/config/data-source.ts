@@ -11,10 +11,15 @@ export const AppDataSource = new DataSource({
     username: Config.DB_USERNAME!,
     password: Config.DB_PASSWORD!,
     database: Config.DB_NAME!,
-    synchronize: Config.NODE_ENV === "test" || Config.NODE_ENV === "dev", // do not use in production - otherwise you can lose production data
-    // synchronize: false,
+    //synchronize: Config.NODE_ENV === "test" || Config.NODE_ENV === "dev", // do not use in production - otherwise you can lose production data
+    synchronize: false,
     logging: false,
     entities: [User, RefreshToken],
-    migrations: [],
+    migrations: [__dirname + "/../migrations/*{.js,.ts}"],
+
+    // optional
+    migrationsRun: false,
+    migrationsTableName: "migrations",
+    migrationsTransactionMode: "all",
     subscribers: [],
 })
