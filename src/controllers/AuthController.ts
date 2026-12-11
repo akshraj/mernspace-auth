@@ -171,6 +171,29 @@ export class AuthController {
         }
     }
 
+    async logout(req: AuthRequest, res: Response, next: NextFunction) {
+        try {
+            const isTokenValid = await this.tokenService.deleteRefreshToken(
+                Number(req.auth.id),
+            )
+            this.logger.info("Refresh token has been deleted", {
+                id: req.auth.id,
+            })
+
+            this.logger.info("User has been logout", {
+                id: req.auth.sub,
+            })
+
+            res.clearCookie("accessToken")
+            res.clearCookie("refreshToken")
+
+            res.json({})
+        } catch (error) {
+            next(error)
+            return
+        }
+    }
+
     async createTokens(payload: JwtPayload, user: User, res: Response) {
         const accessToken = this.tokenService.getAccessToken(payload)
 
