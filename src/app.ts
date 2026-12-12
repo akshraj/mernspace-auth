@@ -4,6 +4,7 @@ import { HttpError } from "http-errors"
 import cookieParser from "cookie-parser"
 import logger from "./config/logger"
 import authRouter from "./routes/auth"
+import tenantRouter from "./routes/tenant"
 
 const app = express()
 app.use("/.well-known", express.static("public/.well-known"))
@@ -19,8 +20,9 @@ app.get("/", (req: Request, res: Response) => {
 })
 
 app.use("/auth", authRouter)
-// global error handler
+app.use("/tenants", tenantRouter)
 
+// global error handler
 app.use((err: HttpError, req: Request, res: Response, next: NextFunction) => {
     logger.error(`Error occurred: ${err.message}`)
     const statusCode = err.statusCode || err.status || 500
