@@ -12,8 +12,12 @@ const tenantRepository = AppDataSource.getRepository(Tenant)
 const tenantService = new TenantService(tenantRepository)
 const tenantController = new TenantController(tenantService, logger)
 
-router.post("/", (req: Request, res: Response, next: NextFunction) => {
-    void tenantController.create(req, res, next)
-})
+router.post(
+    "/",
+    authenticate,
+    (req: Request, res: Response, next: NextFunction) => {
+        void tenantController.create(req, res, next)
+    },
+)
 
 export default router
