@@ -1,7 +1,7 @@
+import createHttpError from "http-errors"
 import { Repository } from "typeorm"
 import { UserData } from "../types"
 import { User } from "../entities/User"
-import createHttpError from "http-errors"
 import { Roles } from "../constants"
 import { HashService } from "./HashService"
 

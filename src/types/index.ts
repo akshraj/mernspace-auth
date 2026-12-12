@@ -29,3 +29,11 @@ export interface AuthCookie {
 export interface IRefreshTokenPayload {
     id: string
 }
+
+export interface ITenant {
+    name: string
+    address: string
+}
+export interface TenantRequest extends Request {
+    body: ITenant
+}

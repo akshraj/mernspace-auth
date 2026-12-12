@@ -3,6 +3,7 @@ import bcrypt from "bcrypt"
 import { DataSource } from "typeorm"
 import { AppDataSource } from "../../src/config/data-source"
 import app from "../../src/app"
+import { Tenant } from "../../src/entities/Tenant"
 
 describe("POST /tenants", () => {
     let connection: DataSource
@@ -41,13 +42,19 @@ describe("POST /tenants", () => {
                 name: "tenant name",
                 address: "tenant address",
             }
+
+            const tenantRepo = connection.getRepository(Tenant)
+
+            // await tenantRepo.save(tenantData)
+
             // Act
-            const response = await request(app)
-                .post("/tenants")
-                .send(tenantData)
+            await request(app).post("/tenants").send(tenantData)
+
+            const tenants = await tenantRepo.find()
 
             // Assert
-            expect(response.status).toBe(201)
+            expect(tenants).toHaveLength(1)
+            expect(tenants[0]?.name).toBe(tenantData.name)
         })
     })
 
