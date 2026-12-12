@@ -3,6 +3,7 @@ import { DataSource } from "typeorm"
 import { User } from "../entities/User"
 import { Config } from "."
 import { RefreshToken } from "../entities/RefreshToken"
+import { Tenant } from "../entities/Tenant"
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -14,7 +15,7 @@ export const AppDataSource = new DataSource({
     //synchronize: Config.NODE_ENV === "test" || Config.NODE_ENV === "dev", // do not use in production - otherwise you can lose production data
     synchronize: false,
     logging: false,
-    entities: [User, RefreshToken],
+    entities: [__dirname + "/../entities/*{.js,.ts}"],
     migrations: [__dirname + "/../migrations/*{.js,.ts}"],
 
     // optional
