@@ -5,6 +5,8 @@ import { Tenant } from "../entities/Tenant"
 import TenantService from "../services/TenantService"
 import { AppDataSource } from "../config/data-source"
 import logger from "../config/logger"
+import { canAccess } from "../middlewares/canAccess"
+import { Roles } from "../constants"
 
 const router = Router()
 
@@ -15,6 +17,7 @@ const tenantController = new TenantController(tenantService, logger)
 router.post(
     "/",
     authenticate,
+    canAccess([Roles.ADMIN]),
     (req: Request, res: Response, next: NextFunction) => {
         void tenantController.create(req, res, next)
     },

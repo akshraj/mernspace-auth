@@ -16,7 +16,7 @@ export interface LoginRequest extends Request {
 export interface AuthRequest extends Request {
     auth: {
         sub: number
-        role: number
+        role: string
         id?: number
     }
 }
