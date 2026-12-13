@@ -1,8 +1,7 @@
 import createHttpError from "http-errors"
-import { Repository } from "typeorm"
-import { UserData } from "../types"
+import { Brackets, Repository } from "typeorm"
+import { LimitedUserData, UserData, UserQueryParams } from "../types"
 import { User } from "../entities/User"
-import { Roles } from "../constants"
 import { HashService } from "./HashService"
 
 export class UserService {
@@ -10,7 +9,7 @@ export class UserService {
         private userRepository: Repository<User>,
         private hashService: HashService,
     ) {}
-    async create({ firstName, lastName, email, password }: UserData) {
+    async create({ firstName, lastName, email, password, role }: UserData) {
         const user = await this.userRepository.findOne({
             where: { email },
         })
@@ -27,7 +26,7 @@ export class UserService {
                 lastName,
                 email,
                 password: hashedPassword,
-                role: Roles.CUSTOMER,
+                role,
             })
             return user
         } catch (err) {
@@ -49,5 +48,60 @@ export class UserService {
         return await this.userRepository.findOne({
             where: { id },
         })
+    }
+
+    async getAll(validateQuery: UserQueryParams) {
+        const queryBuilder = this.userRepository.createQueryBuilder("user")
+        const { q, role, currentPage, perPage } = validateQuery
+
+        if (q) {
+            const searchTerm = `%${q}%`
+            queryBuilder.where(
+                new Brackets((qb) => {
+                    qb.where(
+                        "CONCAT(user.firstName,' ',user.lastName) ILike :q",
+                        { q: searchTerm },
+                    ).orWhere("user.email ILike :q", { q: searchTerm })
+                }),
+            )
+        }
+
+        if (role) {
+            queryBuilder.andWhere("user.role = :role", {
+                role,
+            })
+        }
+
+        return await queryBuilder
+            .leftJoinAndSelect("user.tenant", "tenant")
+            .skip((currentPage - 1) * perPage)
+            .take(perPage)
+            .orderBy("user.id", "DESC")
+            .getManyAndCount()
+    }
+
+    async update(
+        id: number,
+        { firstName, lastName, role, email, tenantId }: LimitedUserData,
+    ) {
+        try {
+            await this.userRepository.update(id, {
+                firstName,
+                lastName,
+                role,
+                email,
+                tenant: tenantId ? { id: tenantId } : null,
+            })
+        } catch (error) {
+            const err = createHttpError(
+                500,
+                "Failed to update the user in the database",
+            )
+            throw err
+        }
+    }
+
+    async delete(id: number) {
+        return await this.userRepository.delete(id)
     }
 }

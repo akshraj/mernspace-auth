@@ -5,6 +5,7 @@ export interface UserData {
     lastName: string
     email: string
     password: string
+    role: string
 }
 export interface RegisterRequest extends Request {
     body: UserData
@@ -36,4 +37,33 @@ export interface ITenant {
 }
 export interface TenantRequest extends Request {
     body: ITenant
+}
+
+export interface TenantQueryParams {
+    q: string
+    perPage: number
+    currentPage: number
+}
+
+export interface CreateUserRequest extends Request {
+    body: UserData
+}
+
+export interface UserQueryParams {
+    q: string
+    perPage: number
+    currentPage: number
+    role: string
+}
+
+export interface LimitedUserData {
+    firstName: string
+    lastName: string
+    role: string
+    email: string
+    tenantId: number
+}
+
+export interface UpdateUserRequest extends Request {
+    body: LimitedUserData
 }
