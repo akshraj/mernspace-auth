@@ -29,8 +29,6 @@ export class User {
     @Column()
     role: string
 
-    @ManyToOne(() => Tenant, {
-        nullable: true,
-    })
+    @ManyToOne(() => Tenant)
     tenant: Tenant | null
 }

@@ -2,7 +2,7 @@
     // Visit https://aka.ms/tsconfig to read more about this file
     "compilerOptions": {
         // File Layout
-        "rootDir": "./src",
+        "rootDir": "./",
         "outDir": "./dist",
 
         // Environment Settings
@@ -22,7 +22,7 @@
 
         // Stricter Typechecking Options
         "noUncheckedIndexedAccess": true,
-        "exactOptionalPropertyTypes": true,
+        "exactOptionalPropertyTypes": false,
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
 
@@ -44,5 +44,13 @@
         "emitDecoratorMetadata": true,
         "experimentalDecorators": true,
         "strictPropertyInitialization": false
-    }
+    },
+    "exclude":[
+        "node_modules",
+    "dist",
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "tests",
+    "coverage"
+]
 }

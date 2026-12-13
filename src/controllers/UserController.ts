@@ -20,7 +20,7 @@ export class UserController {
                 email,
                 password,
                 role,
-                tenantId: tenantId ? Number(tenantId) : null,
+                tenantId,
             })
             return res.status(201).json({ id: user.id })
         } catch (error) {
