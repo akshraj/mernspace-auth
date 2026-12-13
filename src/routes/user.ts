@@ -10,6 +10,7 @@ import { canAccess } from "../middlewares/canAccess"
 import { Roles } from "../constants"
 import createUserValidator from "../validators/create-user-validator"
 import listUserValidator from "../validators/list-user-validator"
+import updateUserValidator from "../validators/update-user-validator"
 
 const router = Router()
 
@@ -45,6 +46,7 @@ router.get(
 router.patch(
     "/:id",
     authenticate,
+    updateUserValidator,
     async (req: Request, res: Response, next: NextFunction) =>
         await userController.update(req, res, next),
 )
