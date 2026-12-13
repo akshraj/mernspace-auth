@@ -28,7 +28,6 @@ router.post(
 
 router.get(
     "/",
-    authenticate,
     listTenantValidator,
     (req: Request, res: Response, next: NextFunction) => {
         void tenantController.getAll(req, res, next)
