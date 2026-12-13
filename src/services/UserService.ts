@@ -9,7 +9,14 @@ export class UserService {
         private userRepository: Repository<User>,
         private hashService: HashService,
     ) {}
-    async create({ firstName, lastName, email, password, role }: UserData) {
+    async create({
+        firstName,
+        lastName,
+        email,
+        password,
+        role,
+        tenantId,
+    }: UserData) {
         const user = await this.userRepository.findOne({
             where: { email },
         })
@@ -27,6 +34,7 @@ export class UserService {
                 email,
                 password: hashedPassword,
                 role,
+                tenant: tenantId ? { id: Number(tenantId) } : null,
             })
             return user
         } catch (err) {
@@ -41,6 +49,20 @@ export class UserService {
     async findByEmail(email: string) {
         return await this.userRepository.findOne({
             where: { email },
+        })
+    }
+
+    async findByEmailWithPassword(email: string) {
+        return await this.userRepository.findOne({
+            where: { email },
+            select: {
+                email: true,
+                firstName: true,
+                lastName: true,
+                password: true,
+                role: true,
+                id: true,
+            },
         })
     }
 

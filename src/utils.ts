@@ -1,3 +1,6 @@
+import { Repository } from "typeorm"
+import { Tenant } from "./entities/Tenant"
+
 export const calculateDiscount = (
     price: number,
     discountPercentage: number,
@@ -22,4 +25,13 @@ export const isJwt = (token: string | null): boolean => {
     } catch (error) {
         return false
     }
+}
+
+export const createTenant = async (repository: Repository<Tenant>) => {
+    const tenant = await repository.save({
+        name: "Test tenant",
+        address: "Tenant address",
+    })
+
+    return tenant
 }

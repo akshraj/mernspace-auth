@@ -31,6 +31,7 @@ router.post(
 router.get(
     "/",
     authenticate,
+    canAccess([Roles.ADMIN]),
     listUserValidator,
     async (req: Request, res: Response, next: NextFunction) =>
         await userController.getAll(req, res, next),
@@ -46,6 +47,7 @@ router.get(
 router.patch(
     "/:id",
     authenticate,
+    canAccess([Roles.ADMIN]),
     updateUserValidator,
     async (req: Request, res: Response, next: NextFunction) =>
         await userController.update(req, res, next),

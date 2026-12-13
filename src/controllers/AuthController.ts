@@ -1,4 +1,4 @@
-import { NextFunction, Response, Request } from "express"
+import { NextFunction, Response } from "express"
 import { validationResult } from "express-validator"
 import { Logger } from "winston"
 import createHttpError from "http-errors"
@@ -101,7 +101,7 @@ export class AuthController {
         })
 
         try {
-            const user = await this.userService.findByEmail(email)
+            const user = await this.userService.findByEmailWithPassword(email)
 
             if (!user) {
                 const err = createHttpError(400, "email or password is invalid")

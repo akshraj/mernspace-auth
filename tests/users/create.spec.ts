@@ -6,6 +6,8 @@ import { AppDataSource } from "../../src/config/data-source"
 import app from "../../src/app"
 import { User } from "../../src/entities/User"
 import { Roles } from "../../src/constants"
+import { Tenant } from "../../src/entities/Tenant"
+import { createTenant } from "../../src/utils"
 
 describe("POST /users", () => {
     let connection: DataSource
@@ -32,13 +34,17 @@ describe("POST /users", () => {
     describe("given all fields", () => {
         it("should persist the user in the database", async () => {
             // Assert
+            // create tenant first
+            const tenant = await createTenant(connection.getRepository(Tenant))
+
             // Register user
             const userData = {
                 firstName: "Rakesh",
                 lastName: "K",
                 email: "rakesh@mern.space",
                 password: "password",
-                tenantId: 1,
+                role: Roles.MANAGER,
+                tenantId: tenant.id,
             }
 
             const adminToken = jwksMock.token({
@@ -57,15 +63,19 @@ describe("POST /users", () => {
             expect(users).toHaveLength(1)
             expect(users[0]?.email).toBe(userData.email)
         })
+
         it("should created user be manager", async () => {
             // Assert
+            const tenant = await createTenant(connection.getRepository(Tenant))
+
             // Register user
             const userData = {
                 firstName: "Rakesh",
                 lastName: "K",
                 email: "rakesh@mern.space",
                 password: "password",
-                tenantId: 1,
+                role: Roles.MANAGER,
+                tenantId: tenant.id,
             }
 
             const adminToken = jwksMock.token({
