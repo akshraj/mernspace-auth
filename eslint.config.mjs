@@ -13,7 +13,7 @@ export default defineConfig(
             "jest.config.js",
             "*.spec.ts",
             "tests/*",
-            "coverage/*"
+            "coverage/*",
         ],
     },
     {
